@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07070c">
+  <meta name="description" content="XTETRIS — game Tetris retro untuk browser dengan keyboard dan layar sentuh.">
+  <title>XTETRIS — Retro Block Stacker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="crt" aria-hidden="true"></div>
+
+  <div id="app">
+
+    <!-- ================= MENU UTAMA ================= -->
+    <section id="screen-menu" class="screen menu-screen">
+      <div class="menu-card">
+        <div class="logo-wrap">
+          <h1 class="logo" data-text="XTETRIS">XTETRIS</h1>
+          <p class="tagline">RETRO BLOCK STACKER</p>
+        </div>
+
+        <div class="menu-records">
+          <div class="record-item">
+            <span class="record-label">REKOR SKOR</span>
+            <strong id="menu-best-score">000000</strong>
+          </div>
+          <div class="record-item">
+            <span class="record-label">LEVEL TERTINGGI</span>
+            <strong id="menu-best-level">01</strong>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary" type="button">MULAI PERMAINAN</button>
+          <button id="btn-sound-menu" class="btn btn-ghost" type="button" aria-pressed="true">SUARA: ON</button>
+        </div>
+
+        <div class="menu-controls" aria-label="Petunjuk kontrol">
+          <div><kbd>←</kbd><kbd>→</kbd> geser</div>
+          <div><kbd>↑</kbd>/<kbd>X</kbd> putar</div>
+          <div><kbd>↓</kbd> turun</div>
+          <div><kbd>SPACE</kbd> jatuh</div>
+          <div><kbd>C</kbd> hold</div>
+          <div><kbd>P</kbd> pause</div>
+        </div>
+
+        <p class="menu-foot">Keyboard &amp; layar sentuh · Rekor tersimpan otomatis</p>
+      </div>
+    </section>
+
+    <!-- ================= PERMAINAN ================= -->
+    <section id="screen-game" class="screen game-screen hidden">
+      <header class="topbar">
+        <div class="brand">XTETRIS</div>
+        <div class="hud" id="hud">
+          <div class="hud-item"><span>SKOR</span><strong id="hud-score">000000</strong></div>
+          <div class="hud-item"><span>LEVEL</span><strong id="hud-level">01</strong></div>
+          <div class="hud-item"><span>BARIS</span><strong id="hud-lines">000</strong></div>
+          <div class="hud-item hud-best"><span>REKOR</span><strong id="hud-best">000000</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle suara" aria-pressed="true">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause">❚❚</button>
+        </div>
+      </header>
+
+      <div class="arena">
+        <aside class="side side-left">
+          <div class="side-box">
+            <span class="side-label">HOLD</span>
+            <canvas id="canvas-hold" width="88" height="88" aria-label="Balok hold"></canvas>
+          </div>
+          <div class="key-hints" aria-hidden="true">
+            <div><kbd>←</kbd><kbd>→</kbd> geser</div>
+            <div><kbd>↑</kbd> putar</div>
+            <div><kbd>SPACE</kbd> jatuh</div>
+            <div><kbd>C</kbd> hold</div>
+            <div><kbd>P</kbd> pause</div>
+          </div>
+        </aside>
+
+        <div class="board-shell">
+          <div id="record-badge" class="record-badge hidden">NEW RECORD!</div>
+          <canvas id="canvas-board" width="300" height="600" aria-label="Papan Tetris"></canvas>
+          <div class="board-glow" aria-hidden="true"></div>
+        </div>
+
+        <aside class="side side-right">
+          <div class="side-box">
+            <span class="side-label">NEXT</span>
+            <canvas id="canvas-next" width="88" height="228" aria-label="Tiga balok berikutnya"></canvas>
+          </div>
+        </aside>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Kontrol sentuh">
+        <button class="touch-btn" data-action="hold" type="button">HOLD</button>
+        <button class="touch-btn" data-action="rotate" type="button" aria-label="Putar balok">PUTAR</button>
+        <button class="touch-btn" data-action="harddrop" type="button" aria-label="Jatuhkan balok">JATUH</button>
+        <button class="touch-btn" data-action="left" type="button" aria-label="Geser kiri">◀</button>
+        <button class="touch-btn" data-action="softdrop" type="button" aria-label="Turun perlahan">▼</button>
+        <button class="touch-btn" data-action="right" type="button" aria-label="Geser kanan">▶</button>
+      </div>
+
+      <div id="overlay-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="overlay-card">
+          <p class="over-kicker">ISTIRAHAT SEJENAK</p>
+          <h2 id="pause-title">PAUSE</h2>
+          <p class="overlay-sub">Permainan dihentikan sementara</p>
+          <button id="btn-resume" class="btn btn-primary" type="button">LANJUTKAN</button>
+          <button id="btn-restart" class="btn btn-ghost" type="button">ULANGI</button>
+          <button id="btn-menu" class="btn btn-ghost" type="button">MENU UTAMA</button>
+          <button id="btn-sound-pause" class="btn btn-ghost" type="button" aria-pressed="true">SUARA: ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAME OVER ================= -->
+    <section id="screen-gameover" class="screen overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="overlay-card gameover-card">
+        <p class="over-kicker" id="gameover-kicker">GAME OVER</p>
+        <h2 id="gameover-title">PERMAINAN<br>SELESAI</h2>
+        <div id="new-record-banner" class="new-record hidden">★ NEW RECORD ★</div>
+        <div class="result-grid">
+          <div><span>SKOR</span><strong id="result-score">000000</strong></div>
+          <div><span>LEVEL</span><strong id="result-level">01</strong></div>
+          <div><span>BARIS</span><strong id="result-lines">000</strong></div>
+          <div><span>REKOR</span><strong id="result-best">000000</strong></div>
+        </div>
+        <button id="btn-again" class="btn btn-primary" type="button">MAIN LAGI</button>
+        <button id="btn-menu-over" class="btn btn-ghost" type="button">MENU UTAMA</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/pieces.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
